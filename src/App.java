@@ -1,12 +1,22 @@
-public class App {
-    public static void main(String[] args) throws Exception {
-        System.out.println("Hello, World!");
+import java.util.Random;
+import java.util.Scanner;
 
-            // * Hello good day po student sorry for being a burden as a teacher i really
-        // want all of you to be good if not good knowledgable in programming so i decided
-        // to make this to challange you to be better, im very much sorry for this i hope one day 
-        // you all understand that im doing this to prepare you for the future <3   *//
-    }
+public class App {
+     private static final Scanner input = new Scanner(System.in);
+    private static final Random random = new Random();
+    private static Hero hero;
+    private static int enemyStage = 0;
+
+    public static void main(String[] args) {
+        showTitle();
+        while (true) {
+            System.out.println("\n[1] START GAME\n[2] HOW TO PLAY\n[3] EXIT");
+            int choice = readChoice("Choose: ", 1, 3);
+            if (choice == 1) startNewGame();
+            else if (choice == 2) showInstructions();
+            else {
+                System.out.println("\nThank you for playing JAVA QUEST. Farewell, adventurer!");
+                break;
 }
 
-try to push 
+
