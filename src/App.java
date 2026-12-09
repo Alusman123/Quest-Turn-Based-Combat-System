@@ -7,7 +7,7 @@ public class App {
     private static Hero hero;
     private static int enemyStage = 0;
 
-    public static void main(String[] args) {
+ public static void main(String[] args) {
         showTitle();
         while (true) {
             System.out.println("\n[1] START GAME\n[2] HOW TO PLAY\n[3] EXIT");
@@ -17,8 +17,11 @@ public class App {
             else {
                 System.out.println("\nThank you for playing JAVA QUEST. Farewell, adventurer!");
                 break;
-}
-private static void showTitle() {
+            }
+        }
+    }
+
+    private static void showTitle() {
         System.out.println("\n============================================================");
         System.out.println("                     J A V A   Q U E S T");
         System.out.println("                A TEXT-BASED FANTASY ADVENTURE");
@@ -52,8 +55,7 @@ private static void showTitle() {
         hero = new Hero(name, classes[selected - 1]);
         enemyStage = 0;
 
-
- System.out.println("\n" + hero.name + " the " + hero.type + " enters the battlefield!");
+        System.out.println("\n" + hero.name + " the " + hero.type + " enters the battlefield!");
         pause(700);
         boolean won = runCampaign();
         if (won) {
@@ -108,3 +110,84 @@ private static void showTitle() {
         }
         return hero.hp > 0;
     }
+
+    private static Enemy createEnemy(int stage) {
+        if (stage == 0) return new Enemy("Goblin Scout", 85, 12, 3);
+        if (stage == 1) return new Enemy("Orc Warlord", 145, 17, 7);
+        return new Enemy("Crystal Dragon", 230, 22, 10);
+    }
+
+    private static void battleIntro(Enemy enemy) {
+        System.out.println("\n\n==================== BATTLE " + (enemyStage + 1) + " / 3 ====================");
+        printBurningVillage();
+        System.out.println("A " + enemy.name + " blocks your path!");
+        System.out.println("The enemy steps forward through the smoke...");
+        pause(650);
+    }
+
+    private static void printBurningVillage() {
+        System.out.println("  ~~~~~~ ASHES, SMOKE AND FLYING EMBERS ~~~~~~");
+    }
+
+    private static void showBattleStatus(Enemy enemy) {
+        System.out.println("\n------------------------------------------------------------");
+        System.out.println(hero.name + " the " + hero.type + "   HP: " + hero.hp + "/" + hero.maxHP
+                + "   MP: " + hero.mp + "/" + hero.maxMP + "   Potions: " + hero.potions);
+        System.out.println(enemy.name + "              HP: " + enemy.hp + "/" + enemy.maxHP);
+        System.out.println("------------------------------------------------------------");
+    }
+
+    private static void heroAttack(Enemy enemy, boolean special) {
+        int damage;
+        if (special) {
+            hero.mp -= hero.specialCost();
+            damage = hero.attack + 22 + random.nextInt(10);
+            System.out.println("\n*** " + hero.name.toUpperCase() + " UNLEASHES " + hero.specialName() + "! ***");
+            showHeroApproach();
+            showSpecialEffect();
+            if (hero.type.equals("Angel")) {
+                int healing = Math.min(12, hero.maxHP - hero.hp);
+                hero.hp += healing;
+                if (healing > 0) System.out.println("Radiant energy restores " + healing + " HP!");
+            }
+        } else {
+            damage = hero.attack + random.nextInt(8);
+            System.out.println("\n" + hero.name + " prepares a " + hero.normalMove() + "!");
+            showHeroApproach();
+            System.out.println("   >>> " + hero.normalEffect() + " <<<");
+        }
+        damage = Math.max(1, damage - enemy.defense / (special ? 3 : 2));
+        enemy.hp = Math.max(0, enemy.hp - damage);
+        System.out.println("HIT! " + enemy.name + " takes " + damage + " damage!");
+        pause(500);
+    }
+
+    private static void showHeroApproach() {
+        System.out.println("   " + hero.name + " spots an opening...");
+        System.out.println("   " + hero.name + " rushes toward the enemy!");
+        System.out.println("          YOU  --->  --->  --->  ENEMY");
+        pause(350);
+    }
+
+    private static void showSpecialEffect() {
+        switch (hero.type) {
+            case "Knight":
+                System.out.println("   \u2726 A mighty overhead sword strike releases a crescent shockwave! \u2726");
+                System.out.println("                 >>>>>>>  SLAAAAASH!  >>>>>>>"); break;
+            case "Mage":
+                System.out.println("   A huge arcane sphere gathers, then bursts into swirling magic!");
+                System.out.println("                 (((  * * *  BOOOOM!  * * *  )))"); break;
+            case "Archer":
+                System.out.println("   The Archer leaps back and fires a rapid storm of enchanted arrows!");
+                System.out.println("                 >>>  >>>  >>>  >>>  >>>"); break;
+            case "Angel":
+                System.out.println("   Holy wings spread as a pillar of radiant light crashes down!");
+                System.out.println("                 * * *  DIVINE LIGHT  * * *"); break;
+            case "Demon":
+                System.out.println("   Hellfire gathers around the Demon before a blazing infernal strike!");
+                System.out.println("                 ~~~  INFERNO SLASH!  ~~~"); break;
+        }
+        pause(550);
+    }
+
+    
