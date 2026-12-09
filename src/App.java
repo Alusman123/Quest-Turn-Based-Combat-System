@@ -190,4 +190,106 @@ public class App {
         pause(550);
     }
 
-    
+    private static void enemyAttack(Enemy enemy) {
+        System.out.println("\n" + enemy.name + " growls and charges toward " + hero.name + "!");
+        System.out.println("          ENEMY  --->  --->  --->  YOU");
+        pause(400);
+        String move;
+        if (enemy.name.equals("Goblin Scout")) move = "lunges with a quick rusty-blade strike";
+        else if (enemy.name.equals("Orc Warlord")) move = "swings a massive axe in a heavy arc";
+        else move = "unleashes a sweeping crystal-charged breath attack";
+        System.out.println("   " + enemy.name + " " + move + "!");
+        int damage = Math.max(1, enemy.attack + random.nextInt(7) - hero.defense);
+        hero.hp = Math.max(0, hero.hp - damage);
+        System.out.println("   IMPACT! You take " + damage + " damage.");
+        System.out.println("   " + enemy.name + " retreats to its position.");
+        pause(550);
+    }
+
+    private static boolean usePotion() {
+        if (hero.potions <= 0) {
+            System.out.println("You have no potions left!");
+            return false;
+        }
+        if (hero.hp == hero.maxHP) {
+            System.out.println("Your HP is already full!");
+            return false;
+        }
+        hero.potions--;
+        int healed = Math.min(35, hero.maxHP - hero.hp);
+        hero.hp += healed;
+        System.out.println("\nYou drink a potion. A warm glow surrounds you.");
+        System.out.println("You recover " + healed + " HP. Potions remaining: " + hero.potions);
+        return true;
+    }
+
+    private static int readChoice(String prompt, int min, int max) {
+        while (true) {
+            System.out.print(prompt);
+            String value = input.nextLine().trim();
+            try {
+                int choice = Integer.parseInt(value);
+                if (choice >= min && choice <= max) return choice;
+            } catch (NumberFormatException ignored) { }
+            System.out.println("Please enter a number from " + min + " to " + max + ".");
+        }
+    }
+
+    private static void pause(long millis) {
+        try { Thread.sleep(millis); }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    private static class Hero {
+        String name, type;
+        int maxHP, hp, maxMP, mp, attack, defense, potions = 3;
+        Hero(String name, String type) {
+            this.name = name; this.type = type;
+            switch (type) {
+                case "Knight": maxHP = 140; maxMP = 45; attack = 19; defense = 8; break;
+                case "Mage": maxHP = 95; maxMP = 100; attack = 15; defense = 3; break;
+                case "Archer": maxHP = 110; maxMP = 70; attack = 18; defense = 5; break;
+                case "Angel": maxHP = 125; maxMP = 85; attack = 17; defense = 7; break;
+                default: maxHP = 120; maxMP = 60; attack = 23; defense = 5; break;
+            }
+            hp = maxHP; mp = maxMP;
+        }
+        int specialCost() { return type.equals("Knight") || type.equals("Demon") ? 12 : 18; }
+        String specialName() {
+            switch (type) {
+                case "Knight": return "CRIMSON BREAKER";
+                case "Mage": return "ARCANE NOVA";
+                case "Archer": return "STARFALL VOLLEY";
+                case "Angel": return "CELESTIAL JUDGMENT";
+                default: return "INFERNAL RAVAGER";
+            }
+        }
+        String normalMove() {
+            switch (type) {
+                case "Knight": return "sword charge";
+                case "Mage": return "arcane bolt";
+                case "Archer": return "quick arrow shot";
+                case "Angel": return "radiant staff strike";
+                default: return "flaming claw slash";
+            }
+        }
+        String normalEffect() {
+            switch (type) {
+                case "Knight": return "The blade cuts through the air with a sharp metallic ring";
+                case "Mage": return "A glowing bolt of energy bursts against the foe";
+                case "Archer": return "The arrow flies straight and strikes its target";
+                case "Angel": return "A flash of golden light strikes the enemy";
+                default: return "A fiery claw sweeps across the enemy";
+            }
+        }
+    }
+
+    private static class Enemy {
+        String name;
+        int maxHP, hp, attack, defense;
+        Enemy(String name, int hp, int attack, int defense) {
+            this.name = name; this.maxHP = hp; this.hp = hp;
+            this.attack = attack; this.defense = defense;
+        }
+    }
+}
