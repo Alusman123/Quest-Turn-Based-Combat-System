@@ -356,7 +356,7 @@ public class App {
             super(name, hp, attack, defense);
         }
 
-        @Override
+       
         void attack(Character target) {
             System.out.println("\n" + getName() +
                     " attacks " + target.getName() + "!");
